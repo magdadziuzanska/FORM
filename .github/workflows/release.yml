@@ -1,0 +1,41 @@
+name: Release
+
+# Uruchamia się WYŁĄCZNIE po wypchnięciu tagu wersji, np. v0.1.0
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+# Pozwolenie na tworzenie wydań w repozytorium
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja CMake
+        run: cmake -S . -B build
+
+      - name: Budowanie (Release)
+        run: cmake --build build --config Release
+
+      - name: Testy
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Pakowanie
+        shell: pwsh
+        run: |
+          $folder = "FORM-${{ github.ref_name }}-windows-x64"
+          New-Item -ItemType Directory -Path $folder
+          Copy-Item build/Release/form.exe $folder/
+          Copy-Item README.md $folder/
+          Compress-Archive -Path $folder -DestinationPath "$folder.zip"
+
+      - name: Publikacja wydania
+        uses: softprops/action-gh-release@v2
+        with:
+          files: FORM-${{ github.ref_name }}-windows-x64.zip
