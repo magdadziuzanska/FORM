@@ -22,7 +22,7 @@ double Seria::ciezarKg() const {
 // Setter: zmienia liczbę powtórzeń, ale tylko na poprawną.
 void Seria::ustawPowtorzenia(int powtorzenia) {
     if (powtorzenia <= 0){
-        throw NieprawidloweDaneException("Number of reps must be grater then 0");
+        throw NieprawidloweDaneException("Number of reps must be greater then 0");
     }
     else{
         powtorzenia_ = powtorzenia;
